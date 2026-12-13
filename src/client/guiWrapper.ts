@@ -19,6 +19,10 @@ export class GuiWrapper {
         this.initDefaultGui()
     }
 
+    private static addParallaxControl(folder: GUI, options: Record<string, unknown>, key: string, label: string, onChange: (value: string) => void) {
+        return folder.add(options, key, ['None', 'Auto', 'Dynamic']).name(label).onChange(onChange)
+    }
+
     initDefaultGui() {
         //General scene settings
         this.sceneSettingsFolder = this.gui.addFolder('Scene settings')
@@ -57,7 +61,7 @@ export class GuiWrapper {
             return
         }
         this.parallaxFolder = this.gui.addFolder('Parallax settings')
-        this.parallaxGui = this.parallaxFolder.add(this.parallaxOptions, 'type', ['None', 'Auto', 'Dynamic']).name("Parallax type").onChange(value => {
+        this.parallaxGui = GuiWrapper.addParallaxControl(this.parallaxFolder, this.parallaxOptions, 'type', "Parallax type", value => {
             this.callbackOptions.handleParallaxSelection(value)
         })
         this.parallaxGui.setValue('Auto')

@@ -9,9 +9,10 @@ export class GLUtils {
         y: window.innerHeight
     }
 
-    static init(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement) {
+    static init(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, resolution = this.resolution) {
         this.gl = gl
         this.canvas = canvas
+        this.resolution = resolution
 
         this.setDimensions()
     }

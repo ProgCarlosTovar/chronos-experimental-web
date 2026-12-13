@@ -4,7 +4,7 @@ import { GLUtils, OffTextureData } from "../glutils";
 import { Program, UNIFORM_TYPE } from "../program/program";
 import { SimplexProgram } from "../program/simplexProgram";
 import { DrawObject, DrawParams } from "./drawObject";
-import { CameraControls } from "../cameraControls";
+import { CameraMatrices } from "../cameraControls";
 
 export class SimplexDrawObject implements DrawObject {
 
@@ -20,7 +20,7 @@ export class SimplexDrawObject implements DrawObject {
         this.simplexProgram.generateData(0, null)
     }
 
-    draw(drawParams: DrawParams, cameraControls: CameraControls): void {
+    draw(drawParams: DrawParams, cameraControls: CameraMatrices): void {
         this.simplexProgram.useProgram()
         this.simplexProgram.setUniform("u_time", drawParams.time, UNIFORM_TYPE.f)
 
