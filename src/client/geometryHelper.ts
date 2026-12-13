@@ -26,10 +26,10 @@ export class GeometryHelper {
 
     }
 
-    static sampleLocalPhoto(image: HTMLImageElement): ImageData {
+    static sampleLocalPhoto(image: HTMLImageElement, sampleWidth = 480, sampleHeight = 240): ImageData {
         const canvas = document.createElement('canvas')
-        canvas.width = 480
-        canvas.height = 240
+        canvas.width = sampleWidth
+        canvas.height = sampleHeight
         const context = canvas.getContext('2d')
         if (!context) throw new Error('Canvas 2D no está disponible.')
         const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)

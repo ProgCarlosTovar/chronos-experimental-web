@@ -3,37 +3,212 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CHRONOS · Paletas</title>
+    <title>KAIRÓS</title>
     <script defer src="./chronos.js"></script>
     <style>
+        :root {
+            color-scheme: dark;
+            --ink: #e9e9e3;
+            --muted: #a7aaa0;
+            --line: #363932;
+            --accent: #d7ed9f;
+            --edge: clamp(.85rem, 3vw, 2.75rem);
+            font: 11px/1.5 ui-monospace, "Courier New", monospace;
+            color: var(--ink);
+            background: #000;
+        }
         * { box-sizing: border-box; }
-        body { margin: 0; background: #f3f1ee; color: #242328; font: 1rem/1.5 system-ui, sans-serif; }
-        main { max-width: 76rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
-        h1 { margin: 0 0 1rem; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1; }
-        label { display: block; margin-bottom: .5rem; font-weight: 600; }
-        input { max-width: 100%; }
-        #image-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: 2rem; }
-        article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75rem; background: #fff; padding: 1rem; border: 1px solid #d6d3ce; border-radius: .75rem; }
-        h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
-        button { font: inherit; padding: .2rem .55rem; cursor: pointer; }
-        article img, article p, article ul { grid-column: 1 / -1; margin: 0; }
-        article img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #edeae5; }
-        ul:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(7ch, 1fr)); gap: .25rem; padding: 0; list-style: none; }
-        li { text-align: center; font: .75rem/1.75 ui-monospace, monospace; }
-        li span { display: block; height: 2rem; border: 1px solid #0002; border-radius: .25rem; }
-        #cloud-canvas:not([hidden]) { display: block; width: 100%; aspect-ratio: 2 / 1; margin-top: 2rem; background: #000; }
-        #cloud-next { margin-top: .75rem; }
+        [hidden] { display: none !important; }
+        body { margin: 0; }
+        button, select, input { font: inherit; color: inherit; }
+        button, summary, select { cursor: pointer; }
+        button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 1px solid var(--accent);
+            outline-offset: 3px;
+        }
+        button:disabled { opacity: .43; cursor: default; }
+        #cloud-canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; background: #000; }
+        main {
+            position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+            height: 100vh; height: 100dvh; padding: 0 var(--edge);
+            pointer-events: none;
+        }
+        header { grid-area: 1 / 1; display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: clamp(1.25rem, 4vh, 3rem) 0; }
+        h1 { margin: 0; font: 650 clamp(2rem, 4vw, 4rem)/1 system-ui, sans-serif; letter-spacing: -.075em; }
+        .action, summary {
+            min-height: 2.65rem; padding: .5rem .85rem; border: 1px solid var(--line); background: #10110eee;
+            color: var(--ink); letter-spacing: .12em; text-transform: uppercase;
+        }
+        .action:hover:not(:disabled), .action[aria-pressed="true"], summary:hover { border-color: var(--accent); color: var(--accent); }
+        header button, aside, footer { pointer-events: auto; }
+        aside {
+            grid-area: 2 / 1;
+            align-self: stretch; justify-self: start; width: clamp(6.7rem, 12vw, 11rem);
+            display: flex; flex-direction: column; min-height: 0; padding-bottom: 1rem;
+        }
+        .gallery-header { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .85rem; }
+        .gallery-header h2 { margin: 0; font-size: inherit; font-weight: 400; letter-spacing: .19em; text-transform: uppercase; }
+        #add-photos { font: 300 1.65rem/1 system-ui, sans-serif; padding: .25rem; width: 2.65rem; color: var(--accent); }
+        #image-gallery { overflow: auto; scrollbar-width: thin; padding: 2px 3px; margin: -2px -3px; }
+        .empty-gallery { margin: 0; color: var(--muted); font-size: .91rem; }
+        #image-gallery:not(:empty) + .empty-gallery { display: none; }
+        article { position: relative; margin-bottom: 1.15rem; }
+        article h2, article p { margin: .35rem 0 0; font-size: .9rem; font-weight: normal; color: var(--muted); overflow-wrap: anywhere; }
+        article h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .thumbnail { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 2px; border: 1px solid var(--line); background: #080908; }
+        .thumbnail:is(:hover, [aria-current="true"]) { border-color: var(--accent); }
+        .thumbnail img { width: 100%; height: 100%; display: block; object-fit: cover; }
+        .remove-photo {
+            position: absolute; top: .25rem; right: .25rem; width: 2rem; height: 2rem;
+            border: 1px solid var(--line); background: #10110eee; font-size: 1.25rem; line-height: 1;
+        }
+        .remove-photo:hover { border-color: var(--ink); }
+        article:has(.thumbnail[hidden]) h2 { padding-right: 2.25rem; }
+        article ul { display: flex; gap: 2px; padding: 0; margin: .45rem 0 0; list-style: none; }
+        article li { flex: 1; min-width: 0; }
+        article li button { display: block; width: 100%; height: 1rem; padding: 0; border: 1px solid #ffffff30; }
+        #station-panel {
+            grid-area: 2 / 1; place-self: center; max-width: 100%;
+            padding: clamp(.85rem, 3vw, 2rem);
+            background: #070806cf; text-align: center;
+        }
+        main:has(#photo-tools:not([hidden])) #station-panel {
+            max-width: calc(100% - 7rem); margin-inline-start: clamp(6.8rem, 13vw, 12rem);
+        }
+        #station-title {
+            margin: 0; font: 550 clamp(1.65rem, 5vw, 4rem)/1.08 system-ui, sans-serif;
+            letter-spacing: -.05em; overflow-wrap: anywhere;
+        }
+        #station-continue { pointer-events: auto; margin-top: 1rem; color: var(--accent); }
+        #station-panel[data-intro] { background: radial-gradient(ellipse, #040504ee, #05060500 73%); }
+        #station-panel[data-intro] #station-title { font-size: clamp(2.4rem, 7vw, 6rem); }
+        #station-description {
+            max-width: 34ch; margin: .95rem auto .5rem;
+            color: var(--ink); font: 400 clamp(1.15rem, 2vw, 1.65rem)/1.5 system-ui, sans-serif;
+        }
+        #shape-station { width: min(57vw, 35rem); margin: 1rem auto 0; pointer-events: auto; }
+        #shape-station p { margin: 0 0 .65rem; color: var(--muted); }
+        #shape-pad {
+            display: block; width: 100%; aspect-ratio: 8 / 5; touch-action: none;
+            outline: 1px solid var(--line); background: #080a08; cursor: crosshair;
+        }
+        .shape-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .65rem; }
+        footer {
+            grid-area: 3 / 1;
+            justify-self: center; width: min(100%, 89rem); padding: 1.1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+            border: 1px solid var(--line); border-bottom: 0; background: #0c0d0aee;
+        }
+        footer:not(:has(> :not([hidden]))) { display: none; }
+        .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+        .toolbar:not(:has(button:not([hidden]))) { display: none; }
+        .toolbar .action { background: transparent; }
+        #cloud-controls { display: grid; gap: .9rem; }
+        .primary, .advanced {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+            gap: .55rem clamp(.8rem, 3vw, 2.65rem);
+        }
+        .slider, .option {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            column-gap: .35rem; letter-spacing: .13em; text-transform: uppercase;
+        }
+        output { color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+        input[type="range"] { appearance: none; width: 100%; height: 1.85rem; margin: 0; background: transparent; cursor: ew-resize; }
+        input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: #666b5c; }
+        input[type="range"]::-webkit-slider-thumb { appearance: none; width: 7px; height: 9px; margin-top: -4px; background: var(--accent); }
+        input[type="range"]::-moz-range-track { height: 1px; background: #666b5c; }
+        input[type="range"]::-moz-range-thumb { width: 7px; height: 9px; border: 0; border-radius: 0; background: var(--accent); }
+        select { max-width: 100%; border: 1px solid var(--line); background: #0c0d0a; padding: .25rem; }
+        input[type="color"] { width: 3rem; height: 2.35rem; padding: .2rem; border: 1px solid var(--line); background: transparent; cursor: pointer; }
+        .secondary { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; }
+        details { min-width: 0; }
+        summary { width: fit-content; }
+        details[open] { flex: 1 1 100%; }
+        details .advanced { max-height: 26vh; overflow: auto; padding: .65rem .25rem .25rem; }
+        #cloud-status, #fullscreen-status { margin: 0; color: var(--accent); }
+        @media (max-width: 500px) {
+            .primary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            footer { padding-inline: .8rem; }
+            header .action { max-width: 12rem; }
+        }
     </style>
 </head>
 <body>
+    <canvas id="cloud-canvas" width="960" height="480" aria-label="Recorrido inmersivo por un corredor de partículas 3D"></canvas>
     <main>
-        <h1>CHRONOS</h1>
-        <label for="image-files">Seleccionar imágenes locales</label>
-        <input id="image-files" type="file" accept="image/*" multiple>
-        <section id="image-gallery" aria-label="Imágenes y paletas"></section>
-        <canvas id="cloud-canvas" width="960" height="480" aria-label="Nubes de puntos 3D de las fotografías"></canvas>
-        <button id="cloud-next" type="button" hidden>Siguiente imagen</button>
-        <p id="cloud-status" role="status" hidden></p>
+        <header>
+            <h1>KAIRÓS</h1>
+            <button id="fullscreen" class="action" type="button" hidden>Pantalla completa</button>
+        </header>
+        <aside id="photo-tools" aria-labelledby="gallery-title" hidden>
+            <div class="gallery-header">
+                <h2 id="gallery-title">Fotos</h2>
+                <button id="add-photos" class="action" type="button" aria-label="Cargar imágenes">+</button>
+                <input id="image-files" type="file" accept="image/*" multiple hidden>
+            </div>
+            <div id="image-gallery" aria-label="Miniaturas y paletas"></div>
+            <p class="empty-gallery">Añade fotos para cambiar el corredor.</p>
+        </aside>
+        <section id="station-panel" aria-labelledby="station-title" hidden>
+            <h2 id="station-title" tabindex="-1" aria-live="polite"></h2>
+            <p id="station-description" hidden></p>
+            <div id="shape-station" hidden>
+                <p id="shape-help">Dibuja libremente. Cierra un contorno para rellenarlo.</p>
+                <canvas id="shape-pad" width="480" height="300" aria-label="Lienzo de la silueta" aria-describedby="shape-help"></canvas>
+                <div class="shape-actions">
+                    <label class="option">Color <input type="color" value="#d7ed9f"></label>
+                    <button id="shape-clear" class="action" type="button">Borrar</button>
+                </div>
+            </div>
+            <button id="station-continue" class="action" type="button">Continuar</button>
+        </section>
+        <footer>
+            <section id="cloud-controls" aria-label="Controles del corredor" hidden>
+                <div class="toolbar">
+                    <button id="cloud-mode" class="action" type="button" aria-pressed="false" hidden>Forma orgánica</button>
+                    <button id="cloud-next" class="action" type="button" hidden>Siguiente foto</button>
+                </div>
+                <div class="primary">
+                    <label class="slider"><span>Drift</span><output></output><input name="drift" type="range" min="0" max="1" step=".01"></label>
+                    <label class="slider"><span>Splash</span><output></output><input name="splash" type="range" min="0" max="1" step=".01"></label>
+                    <label class="slider"><span>Gather</span><output></output><input name="gather" type="range" min="0" max="1" step=".01"></label>
+                    <label class="slider"><span>Depth</span><output></output><input name="depth" type="range" min="-1.5" max="1.5" step=".01"></label>
+                    <label class="slider"><span>Speed</span><output></output><input name="speed" type="range" min=".1" max="3" step=".05"></label>
+                    <label class="slider"><span>Point Size</span><output></output><input name="pointSize" type="range" min="1" max="8" step=".1"></label>
+                </div>
+                <div class="secondary">
+                    <details name="cloud-settings">
+                        <summary>Movimiento y vista</summary>
+                        <div class="advanced">
+                            <label class="slider"><span>Escala</span><output></output><input name="scale" type="range" min=".5" max="1.8" step=".01"></label>
+                            <label class="slider"><span>Densidad</span><output></output><input name="density" type="range" min=".05" max="1" step=".01"></label>
+                            <label class="slider"><span>Zoom</span><output></output><input name="zoom" type="range" min=".5" max="2.5" step=".01"></label>
+                            <label class="slider"><span>Rotación X</span><output></output><input name="rotateX" type="range" min="-180" max="180" step="1"></label>
+                            <label class="slider"><span>Rotación Y</span><output></output><input name="rotateY" type="range" min="-180" max="180" step="1"></label>
+                            <label class="slider"><span>Rotación Z</span><output></output><input name="rotateZ" type="range" min="-180" max="180" step="1"></label>
+                            <label class="slider"><span>Deformación</span><output></output><input name="deformation" type="range" min="0" max="2" step=".01"></label>
+                            <label class="option">Paralaje
+                                <select name="parallax">
+                                    <option value="None">Desactivado</option>
+                                    <option value="Auto">Automático</option>
+                                    <option value="Dynamic">Dinámico</option>
+                                </select>
+                            </label>
+                        </div>
+                    </details>
+                    <details name="cloud-settings">
+                        <summary>Color</summary>
+                        <div class="advanced">
+                            <label class="slider"><span>Saturación</span><output></output><input name="saturation" type="range" min="0" max="2" step=".01"></label>
+                            <label class="option">Tinte <input name="tint" type="color" value="#ffffff"></label>
+                            <button id="reset-color" class="action" type="button">Restaurar color</button>
+                        </div>
+                    </details>
+                </div>
+            </section>
+            <p id="cloud-status" role="status" hidden></p>
+            <p id="fullscreen-status" role="status" hidden></p>
+        </footer>
     </main>
 </body>
 </html>

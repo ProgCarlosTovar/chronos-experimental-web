@@ -400,6 +400,17 @@ export function getLocalPhotoGeometry(source: ImageData, target?: ImageData): TH
     const base = getLocalPhotoAttributes(source)
     geometry.setAttribute('position', base.position)
     geometry.setAttribute('color', base.color)
+    const indices = Uint32Array.from({ length: base.position.count }, (_, index) => index)
+    // Keep the same evenly distributed subset when switching photos or morph targets.
+    let seed = 1
+    for (let i = indices.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+        const j = seed % (i + 1)
+        const index = indices[i]
+        indices[i] = indices[j]
+        indices[j] = index
+    }
+    geometry.setIndex(new THREE.BufferAttribute(indices, 1))
     if (target) {
         const morph = getLocalPhotoAttributes(target)
         geometry.morphAttributes.position = [morph.position]
