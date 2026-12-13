@@ -395,6 +395,43 @@ function removeNoise(depthMapColor: number, depthmap: Array<Array<number>> | Ima
     }
 }
 
+export function getLocalPhotoGeometry(source: ImageData, target?: ImageData): THREE.BufferGeometry {
+    const geometry = new THREE.BufferGeometry()
+    const base = getLocalPhotoAttributes(source)
+    geometry.setAttribute('position', base.position)
+    geometry.setAttribute('color', base.color)
+    if (target) {
+        const morph = getLocalPhotoAttributes(target)
+        geometry.morphAttributes.position = [morph.position]
+        geometry.morphAttributes.color = [morph.color]
+    }
+    return geometry
+}
+
+function getLocalPhotoAttributes({ data, width, height }: ImageData) {
+    const positions = new Float32Array(width * height * 3)
+    const colors = new Float32Array(data.length)
+    for (let point = 0; point < width * height; point++) {
+        const pixel = point * 4
+        const position = point * 3
+        const r = data[pixel] / 255
+        const g = data[pixel + 1] / 255
+        const b = data[pixel + 2] / 255
+        const alpha = data[pixel + 3] / 255
+        positions[position] = ((point % width + 0.5) - width / 2) / width
+        positions[position + 1] = (height / 2 - (Math.floor(point / width) + 0.5)) / width
+        positions[position + 2] = (0.2126 * r + 0.7152 * g + 0.0722 * b) * alpha
+        colors[pixel] = r * alpha
+        colors[pixel + 1] = g * alpha
+        colors[pixel + 2] = b * alpha
+        colors[pixel + 3] = alpha
+    }
+    return {
+        position: new THREE.BufferAttribute(positions, 3),
+        color: new THREE.BufferAttribute(colors, 4)
+    }
+}
+
 function rgbToInt(color: Array<number>): number {
     let rbgInt = 0
     for(let c of color) {

@@ -1,5 +1,5 @@
 import { mat4, vec3 } from "gl-matrix";
-import { CameraControls } from "../cameraControls";
+import { CameraMatrices } from "../cameraControls";
 import { FLOW_STEP_VERTEX_SHADER, FLOW_STEP_FRAGMENT_SHADER, FLOW_DRAW_VERTEX_SHADER, FLOW_DRAW_FRAGMENT_SHADER, FLOW_HISTORY_VERTEX_SHADER, FLOW_HISTORY_FRAGMENT_SHADER } from "../flowShaders";
 import { GLUtils, OffTextureData } from "../glutils";
 import { FlowCalculationProgram } from "../program/flowCalculationProgram";
@@ -18,6 +18,8 @@ export class FlowDrawObject implements DrawObject {
     particlesOffTextureData2!: OffTextureData
     particleCount: number = 20000
     particleSpeed: number = 0.001
+    paletteTexture?: WebGLTexture
+    paletteSize = 0
 
     constructor(public particlesTextureSize: any) {
         this.setupPrograms()
@@ -44,7 +46,7 @@ export class FlowDrawObject implements DrawObject {
         this.flowHistoryProgram.generateData(0, null)
     }
 
-    draw(drawParams: DrawParams, cameraControls: CameraControls): void {
+    draw(drawParams: DrawParams, cameraControls: CameraMatrices): void {
         //drawFlowParticles
         this.flowUpdateProgram.useProgram()
         GLUtils.bindTexture(drawParams.defaultSimplexTexture)
@@ -75,6 +77,14 @@ export class FlowDrawObject implements DrawObject {
 
         //draw new points with updated position with non-dimmed alpha
         this.flowCurrentProgram.useProgram()
+        this.flowCurrentProgram.setUniform("u_palette_size", this.paletteSize, UNIFORM_TYPE.f)
+        const gl = GLUtils.gl
+        gl.uniform1i(gl.getUniformLocation(this.flowCurrentProgram.program, "u_palette"), this.paletteTexture ? 1 : 0)
+        if (this.paletteTexture) {
+            gl.activeTexture(gl.TEXTURE1)
+            GLUtils.bindTexture(this.paletteTexture)
+            gl.activeTexture(gl.TEXTURE0)
+        }
 
         this.flowCurrentProgram.setUniform("u_matrix_model", cameraControls.identMatrix, UNIFORM_TYPE.mat)
         this.flowCurrentProgram.setUniform("u_matrix_view", cameraControls.particlesViewMatrix, UNIFORM_TYPE.mat)

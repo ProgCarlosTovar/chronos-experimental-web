@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHRONOS · Paletas</title>
+    <script defer src="./chronos.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f3f1ee; color: #242328; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 76rem; margin: auto; padding: clamp(1rem, 5vw, 4rem); }
+        h1 { margin: 0 0 1rem; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1; }
+        label { display: block; margin-bottom: .5rem; font-weight: 600; }
+        input { max-width: 100%; }
+        #image-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin-top: 2rem; }
+        article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .75rem; background: #fff; padding: 1rem; border: 1px solid #d6d3ce; border-radius: .75rem; }
+        h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+        button { font: inherit; padding: .2rem .55rem; cursor: pointer; }
+        article img, article p, article ul { grid-column: 1 / -1; margin: 0; }
+        article img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #edeae5; }
+        ul:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(7ch, 1fr)); gap: .25rem; padding: 0; list-style: none; }
+        li { text-align: center; font: .75rem/1.75 ui-monospace, monospace; }
+        li span { display: block; height: 2rem; border: 1px solid #0002; border-radius: .25rem; }
+        #cloud-canvas:not([hidden]) { display: block; width: 100%; aspect-ratio: 2 / 1; margin-top: 2rem; background: #000; }
+        #cloud-next { margin-top: .75rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>CHRONOS</h1>
+        <label for="image-files">Seleccionar imágenes locales</label>
+        <input id="image-files" type="file" accept="image/*" multiple>
+        <section id="image-gallery" aria-label="Imágenes y paletas"></section>
+        <canvas id="cloud-canvas" width="960" height="480" aria-label="Nubes de puntos 3D de las fotografías"></canvas>
+        <button id="cloud-next" type="button" hidden>Siguiente imagen</button>
+        <p id="cloud-status" role="status" hidden></p>
+    </main>
+</body>
+</html>

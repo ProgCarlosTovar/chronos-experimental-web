@@ -17,7 +17,7 @@ export class CloudPointRenderer {
     guiWrapper!: GuiWrapper
     geometryHelper!: GeometryHelper
     currentSceneObject : THREE.Points | THREE.Mesh | undefined
-    renderer = new THREE.WebGLRenderer({ antialias: true })
+    renderer: THREE.WebGLRenderer
 
     parallaxUniforms = {
         u_time: { type: "f", value: 1.0 },
@@ -84,23 +84,67 @@ export class CloudPointRenderer {
     }
 
 
-    constructor() {
-        document.body.appendChild(this.stats.dom)
+    constructor(canvas?: HTMLCanvasElement) {
+        if (canvas) {
+            const context = canvas.getContext('webgl2', { antialias: true })
+            if (!context) throw new Error('WebGL2 no está disponible.')
+            this.renderer = new THREE.WebGLRenderer({ canvas, context })
+            this.camera.fov = 55
+        } else {
+            this.renderer = new THREE.WebGLRenderer({ antialias: true })
+            document.body.appendChild(this.stats.dom)
+            document.body.appendChild(this.renderer.domElement)
+        }
         this.camera.position.z = 3
-
-        this.renderer.setSize(window.innerWidth, window.innerHeight)
-        document.body.appendChild(this.renderer.domElement)
 
         const controls = new OrbitControls(this.camera, this.renderer.domElement)
         controls.screenSpacePanning = true
 
-        const onWindowResize = () => {
-            this.camera.aspect = window.innerWidth / window.innerHeight
+        const resize = () => {
+            const width = Math.max(1, canvas?.clientWidth ?? window.innerWidth)
+            const height = Math.max(1, canvas?.clientHeight ?? window.innerHeight)
+            this.camera.aspect = width / height
             this.camera.updateProjectionMatrix()
-            this.renderer.setSize(window.innerWidth, window.innerHeight)
+            this.renderer.setSize(width, height, !canvas)
             this.render()
         }
-        window.addEventListener('resize', onWindowResize, false)
+        if (canvas) new ResizeObserver(resize).observe(canvas)
+        else window.addEventListener('resize', resize, false)
+        resize()
+    }
+
+    startLocalPhotos(update: (time: number) => void) {
+        this.handleParallaxSelection('Auto')
+        this.renderer.setClearColor(0x000000)
+        const animate = () => {
+            const time = this.clock.getElapsedTime()
+            this.parallaxUniforms.u_time.value = time
+            update(time)
+            this.render()
+            requestAnimationFrame(animate)
+        }
+        requestAnimationFrame(animate)
+    }
+
+    setLocalPhotos(source?: ImageData, target?: ImageData) {
+        const previous = this.currentSceneObject
+        if (previous) {
+            this.scene.remove(previous)
+            previous.geometry.dispose()
+            if (previous.material instanceof THREE.Material) previous.material.dispose()
+        }
+        this.currentSceneObject = undefined
+        if (!source) return
+
+        const points = GeometryHelper.createLocalPhotoPoints(this.parallaxUniforms, source, target)
+        points.scale.set(5.5, 5.5, 0.35)
+        this.currentSceneObject = points
+        this.scene.add(points)
+    }
+
+    setLocalPhotoMix(mix: number) {
+        const weights = this.currentSceneObject?.morphTargetInfluences
+        if (weights?.length) weights[0] = mix
     }
 
     start() {

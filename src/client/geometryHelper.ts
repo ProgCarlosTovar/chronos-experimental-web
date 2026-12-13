@@ -26,6 +26,30 @@ export class GeometryHelper {
 
     }
 
+    static sampleLocalPhoto(image: HTMLImageElement): ImageData {
+        const canvas = document.createElement('canvas')
+        canvas.width = 480
+        canvas.height = 240
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('Canvas 2D no está disponible.')
+        const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)
+        const width = image.naturalWidth * scale
+        const height = image.naturalHeight * scale
+        context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
+        return context.getImageData(0, 0, canvas.width, canvas.height)
+    }
+
+    static createLocalPhotoPoints(uniforms: Record<string, THREE.IUniform>, source: ImageData, target?: ImageData) {
+        return new THREE.Points(geometryUtils.getLocalPhotoGeometry(source, target), new THREE.ShaderMaterial({
+            uniforms,
+            defines: { LOCAL_PHOTO: 1 },
+            vertexColors: true,
+            transparent: true,
+            vertexShader: SHADERS.VERTEX_SHADER,
+            fragmentShader: SHADERS.FRAGMENT_SHADER
+        }))
+    }
+
     // Method used for local setting - main thread
     async generatePoints() : Promise<THREE.Points | THREE.Mesh>{
         let geometry: THREE.BufferGeometry | undefined

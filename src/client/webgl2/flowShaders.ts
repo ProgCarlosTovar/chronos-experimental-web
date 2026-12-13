@@ -176,18 +176,24 @@ export const FLOW_DRAW_VERTEX_SHADER = `#version 300 es
   uniform mat4 u_matrix_projection;
 
   out float v_particle_speed;
+  flat out int v_particle_index;
 
   void main() {
     gl_PointSize = 1.5;
     v_particle_speed = position.z;
+    v_particle_index = gl_VertexID;
     gl_Position = u_matrix_projection * u_matrix_view * u_matrix_model * position;
   }
   `
 
 export const FLOW_DRAW_FRAGMENT_SHADER = `#version 300 es
   precision highp float;
+  precision highp int;
   
   in float v_particle_speed;
+  flat in int v_particle_index;
+  uniform sampler2D u_palette;
+  uniform float u_palette_size;
   out vec4 outColor;
 
   float map(float value, float min1, float max1, float min2, float max2) {
@@ -195,6 +201,13 @@ export const FLOW_DRAW_FRAGMENT_SHADER = `#version 300 es
   }
 
   void main() {
+    if (u_palette_size > 0.0) {
+      int index = v_particle_index % int(u_palette_size);
+      int width = textureSize(u_palette, 0).x;
+      outColor = texelFetch(u_palette, ivec2(index % width, index / width), 0);
+      return;
+    }
+
     float noiseMax = 0.8;
     float r = map(v_particle_speed, 0.0, noiseMax, 0.0, 0.8);
     float g = map(v_particle_speed, 0.0, noiseMax, 0.44, 0.0);

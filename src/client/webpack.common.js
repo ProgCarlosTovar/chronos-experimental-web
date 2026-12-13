@@ -1,9 +1,17 @@
 const path = require('path');
 
 module.exports = {
-    entry: './src/client/client.ts',
+    entry: {
+        bundle: './src/client/client.ts',
+        chronos: './src/client/chronos/imageGallery.ts'
+    },
     module: {
         rules: [
+            {
+                test: /chronos[\\/]index\.html$/,
+                type: 'asset/resource',
+                generator: { filename: 'index.html' }
+            },
             {
                 test: /\.tsx?$/,
                 use: 'ts-loader',
@@ -26,7 +34,7 @@ module.exports = {
         extensions: ['.tsx', '.ts', '.js', '.json'],
     },
     output: {
-        filename: 'bundle.js',
+        filename: '[name].js',
         path: path.resolve(__dirname, '../../dist/client'),
     }
 };

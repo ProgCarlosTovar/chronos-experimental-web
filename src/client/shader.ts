@@ -5,13 +5,14 @@ export const VERTEX_SHADER = `
 
     uniform float size;
     uniform float scale;
-    #define USE_COLOR
-    #define USE_MORPHCOLORS
+    #ifndef LOCAL_PHOTO
+        #define USE_COLOR
+        attribute vec3 color;
+    #endif
     #include <common>
     #include <color_pars_vertex>
     #include <morphtarget_pars_vertex>
 	
-    attribute vec3 color;
     varying vec2 vUv;
     uniform float u_time;
     uniform float u_minZ;
@@ -32,7 +33,11 @@ export const VERTEX_SHADER = `
         #if defined( MORPHTARGETS_COUNT )
             vColor *= morphTargetBaseInfluence;
             for ( int i = 0; i < MORPHTARGETS_COUNT; i ++ ) {
-                if ( morphTargetInfluences[ i ] != 0.0 ) vColor += getMorph( gl_VertexID, i, 2 ).rgb * morphTargetInfluences[ i ];
+                #ifdef LOCAL_PHOTO
+                    vColor += getMorph( gl_VertexID, i, 2 ) * morphTargetInfluences[ i ];
+                #else
+                    if ( morphTargetInfluences[ i ] != 0.0 ) vColor += getMorph( gl_VertexID, i, 2 ).rgb * morphTargetInfluences[ i ];
+                #endif
             }
         #endif
 
@@ -54,18 +59,27 @@ export const FRAGMENT_SHADER = `
 	precision highp float;
 	#endif
 
-    varying vec3 vColor;
+    #ifdef LOCAL_PHOTO
+        varying vec4 vColor;
+    #else
+        varying vec3 vColor;
+    #endif
     varying vec2 vUv;
     uniform sampler2D u_texture;
     uniform bool u_use_texture;
 
 	void main()
 	{
+        #ifdef LOCAL_PHOTO
+            if (vColor.a <= 0.0) discard;
+            gl_FragColor = vec4(vColor.rgb / vColor.a, vColor.a);
+        #else
         if (u_use_texture) {
             gl_FragColor = texture2D(u_texture, vUv);
         } else {
             gl_FragColor = vec4( vColor, 1.0 );
         }
+        #endif
 	}
 	
 `;

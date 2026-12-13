@@ -3,3 +3,4 @@ declare module '*.jpeg';
 declare module '*.png';
 declare module '*.json';
 declare module '*.gz';
+declare module '*.html'

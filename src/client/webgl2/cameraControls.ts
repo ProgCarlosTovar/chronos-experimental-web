@@ -103,3 +103,6 @@ export interface CameraFeedback {
     zoomedBy(zoom: number) : void
     shiftedBy(xShift: number, yShift: number) : void
 }
+
+export type CameraMatrices = Pick<CameraControls,
+    "identMatrix" | "viewMatrix" | "projMatrix" | "particlesViewMatrix" | "orthoMatrix">
